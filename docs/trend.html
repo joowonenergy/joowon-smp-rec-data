@@ -4,28 +4,37 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>SMP·REC 추이</title>
+<link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
 <style>
-body { margin:0; font-family:'Pretendard',sans-serif; background:#FBFCFE; }
+body { margin:0; font-family:'Pretendard',sans-serif; background:#FBFCFE; word-break:keep-all; }
 .jw-trend-wrap { padding:56px 40px; }
-.jw-trend-head { text-align:center; max-width:720px; margin:0 auto 40px; }
+.jw-trend-head { text-align:center; max-width:720px; margin:0 auto 32px; }
 .jw-accent-bar { width:48px; height:5px; background:#34B686; border-radius:3px; margin:0 auto 20px; }
 .jw-trend-eyebrow { font-size:20px; color:#0F6E56; font-weight:800; margin-bottom:14px; }
-.jw-trend-title { font-size:clamp(32px,5vw,44px); font-weight:800; color:#132E80; }
-.jw-trend-card { max-width:1000px; margin:0 auto; background:#fff; border:1px solid #D1D5DB; border-radius:20px; box-shadow:0 12px 32px rgba(19,46,128,0.12); padding:32px; }
-.jw-legend { display:flex; flex-wrap:wrap; gap:16px; margin-bottom:16px; font-size:14px; font-weight:700; color:#374151; }
+.jw-trend-title { font-size:clamp(32px,5vw,44px); font-weight:800; color:#132E80; margin:0; }
+.jw-trend-sub { font-size:15px; color:#6B7280; margin-top:10px; }
+.jw-trend-card { max-width:1000px; margin:0 auto; background:#fff; border:1px solid #D1D5DB; border-radius:20px; box-shadow:0 12px 32px rgba(19,46,128,0.12); padding:28px 32px 32px; }
+.jw-bar { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:14px; }
+.jw-legend { display:flex; flex-wrap:wrap; gap:16px; font-size:14px; font-weight:700; color:#374151; }
 .jw-legend span { display:flex; align-items:center; gap:6px; }
 .jw-dot-blue { width:10px; height:10px; border-radius:2px; background:#132E80; }
 .jw-dot-coral { width:10px; height:10px; border-radius:2px; background:#D85A30; }
+.jw-tabs { display:flex; background:#EEF1F8; border-radius:10px; padding:3px; }
+.jw-tab { border:0; background:transparent; font:inherit; font-size:14px; font-weight:700; color:#4B5563; padding:7px 16px; border-radius:8px; cursor:pointer; }
+.jw-tab[aria-pressed="true"] { background:#132E80; color:#fff; }
 .jw-chart-box { position:relative; height:340px; }
+.jw-hint { font-size:13px; color:#6B7280; margin-top:12px; text-align:center; }
 @media (max-width:640px){
 .jw-trend-wrap { padding:28px 16px 32px; }
 .jw-trend-head { margin-bottom:20px; }
 .jw-accent-bar { width:36px; height:4px; margin-bottom:14px; }
 .jw-trend-eyebrow { font-size:13px; margin-bottom:8px; }
-.jw-trend-title { font-size:24px; word-break:keep-all; }
-.jw-trend-card { padding:14px 12px; border-radius:16px; box-shadow:0 8px 22px rgba(19,46,128,0.10); }
-.jw-legend { font-size:12px; gap:6px 14px; margin-bottom:8px; }
-.jw-chart-box { height:260px; }
+.jw-trend-title { font-size:24px; }
+.jw-trend-sub { font-size:13px; }
+.jw-trend-card { padding:14px 12px 18px; border-radius:16px; box-shadow:0 8px 22px rgba(19,46,128,0.10); }
+.jw-legend { font-size:12px; gap:6px 12px; }
+.jw-tab { font-size:13px; padding:6px 12px; }
+.jw-chart-box { height:270px; }
 }
 </style>
 </head>
@@ -34,50 +43,129 @@ body { margin:0; font-family:'Pretendard',sans-serif; background:#FBFCFE; }
 <div class="jw-trend-head">
 <div class="jw-accent-bar"></div>
 <div class="jw-trend-eyebrow">데이터로 보는 흐름</div>
-<div class="jw-trend-title">최근 30일 SMP·REC 추이</div>
+<h2 class="jw-trend-title">최근 30일 SMP·REC 추이</h2>
+<div class="jw-trend-sub">그래프에 마우스를 올리거나 누르면 그날 가격과 전일 대비를 볼 수 있어요</div>
 </div>
 <div class="jw-trend-card">
-<div class="jw-legend">
-<span><span class="jw-dot-blue"></span>SMP</span>
-<span><span class="jw-dot-coral"></span>REC (우측 축)</span>
+<div class="jw-bar">
+<div class="jw-legend" id="jwLegend"></div>
+<div class="jw-tabs" role="group" aria-label="그래프 형태 선택">
+<button class="jw-tab" id="jwTabLine" type="button" aria-pressed="true">꺾은선</button>
+<button class="jw-tab" id="jwTabBar" type="button" aria-pressed="false">막대</button>
+</div>
 </div>
 <div class="jw-chart-box">
-<canvas id="jwTrendChart" role="img" aria-label="최근 30일 SMP, REC 추이 라인 차트">최근 30일 SMP와 REC 데이터 추이를 보여주는 차트입니다.</canvas>
+<canvas id="jwTrendChart" role="img" aria-label="최근 30일 SMP, REC 추이 차트">최근 30일 SMP와 REC 데이터 추이를 보여주는 차트입니다.</canvas>
 </div>
+<div class="jw-hint" id="jwHint"></div>
 </div>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
 <script>
+var dates = ["2026-11-23", "2026-11-24", "2026-11-25", "2026-11-26", "2026-11-27", "2026-11-28", "2026-11-29", "2026-11-30", "2026-12-01", "2026-12-02", "2026-12-03", "2026-12-04", "2026-12-05", "2026-12-06", "2026-12-07", "2026-12-08", "2026-12-09", "2026-12-10", "2026-12-11", "2026-12-12", "2026-12-13", "2026-12-14", "2026-12-15", "2026-12-16", "2026-12-17", "2026-12-18", "2026-12-19", "2026-12-20", "2026-12-21", "2026-12-22"];
 var labels = ["11-23", "11-24", "11-25", "11-26", "11-27", "11-28", "11-29", "11-30", "12-01", "12-02", "12-03", "12-04", "12-05", "12-06", "12-07", "12-08", "12-09", "12-10", "12-11", "12-12", "12-13", "12-14", "12-15", "12-16", "12-17", "12-18", "12-19", "12-20", "12-21", "12-22"];
 var smp = [141.55, 141.55, 156.09, 139.44, 132.42, 130.37, 116.67, 147.01, 140.59, 151.2, 150.83, 146.56, 105.92, 97.45, 148.69, 157.92, 158.4, 161.59, 155.45, 108.69, 100.38, 147.51, 149.74, 143.32, 146.02, 137.5, 109.65, 109.65, 126.15, 124.32];
 var rec = [71100.0, 71000.0, 71000.0, 70900.0, 70900.0, 70900.0, 70900.0, 70900.0, 70400.0, 70400.0, 70000.0, 70000.0, 70000.0, 70000.0, 70000.0, 69600.0, 69600.0, 69500.0, 69500.0, 69500.0, 69500.0, 69500.0, 69300.0, 69300.0, 68400.0, 68400.0, 68400.0, 68400.0, 68400.0, 68400.0];
-var flowOffset = 0;
-var flowPlugin = {
-id: 'jwFlow',
-beforeDatasetsDraw: function(chart) {
-chart.ctx.save();
-chart.ctx.lineDashOffset = -flowOffset;
-},
-afterDatasetsDraw: function(chart) {
-chart.ctx.restore();
-}
-};
+var DOW = ['일','월','화','수','목','금','토'];
 var jwMobile = window.matchMedia('(max-width:640px)').matches;
-var jwChart = new Chart(document.getElementById('jwTrendChart'), {
-type: 'line',
-data: { labels: labels, datasets: [
-{ label:'SMP', data: smp, borderColor:'#132E80', backgroundColor:'rgba(19,46,128,0.08)', borderWidth:2.5, pointRadius:0, yAxisID:'y' },
-{ label:'REC', data: rec, borderColor:'#D85A30', borderWidth:2, borderDash:[6,4], pointRadius:0, yAxisID:'y1' }
-]},
-options: { responsive:true, maintainAspectRatio:false, animation:false, plugins:{legend:{display:false}}, scales:{
-x:{ ticks:{ maxTicksLimit: jwMobile ? 4 : 8, maxRotation: jwMobile ? 0 : 50, minRotation: 0, font:{ size: jwMobile ? 10 : 12 }, color:'#6B7280' }, grid:{ display:false } },
-y:{ position:'left', title:{display:!jwMobile,text:'원/kWh',color:'#6B7280'}, ticks:{ font:{ size: jwMobile ? 10 : 12 }, color:'#6B7280' }, grid:{color:'#F1F1F1'} },
-y1:{ position:'right', title:{display:!jwMobile,text:'원/REC',color:'#6B7280'}, ticks:{ font:{ size: jwMobile ? 10 : 12 }, color:'#6B7280', callback: function(v){ return jwMobile ? (v/1000).toFixed(1)+'k' : v.toLocaleString(); } }, grid:{display:false} }
-}},
-plugins: [flowPlugin]
-});
-function animateFlow(){ flowOffset = (flowOffset+0.4)%10; jwChart.draw(); requestAnimationFrame(animateFlow); }
-animateFlow();
+var flowOffset = 0, jwMode = 'line', jwChart = null, jwRaf = null;
+
+function fmt(n, d) { return n.toFixed(d).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+function diffText(cur, prev, d) {
+  var x = cur - prev;
+  if (Math.abs(x) < 0.005) return '변동 없음';
+  return (x > 0 ? '▲ ' : '▼ ') + fmt(Math.abs(x), d);
+}
+function tipLines(i) {
+  var w = new Date(dates[i] + 'T00:00:00').getDay();
+  var lines = [];
+  var s = 'SMP  ' + smp[i].toFixed(2) + ' 원/kWh';
+  if (i > 0) s += '   ' + diffText(smp[i], smp[i-1], 2) + ' (전일 대비)';
+  lines.push(s);
+  var r = 'REC  ' + rec[i].toLocaleString() + ' 원/REC';
+  if (w === 2 || w === 4) { if (i > 0) r += '   ' + diffText(rec[i], rec[i-1], 0) + ' (전 거래일 대비)'; }
+  else { r += '   (직전 거래일 가격)'; }
+  lines.push(r);
+  return lines;
+}
+function tipTitle(i) {
+  var w = new Date(dates[i] + 'T00:00:00').getDay();
+  return dates[i].slice(5).replace('-', '/') + ' (' + DOW[w] + ')';
+}
+var guidePlugin = {
+  id: 'jwGuide',
+  afterDatasetsDraw: function(chart) {
+    if (jwMode !== 'line') return;
+    var a = chart.tooltip && chart.tooltip.getActiveElements ? chart.tooltip.getActiveElements() : [];
+    if (!a.length) return;
+    var x = a[0].element.x, ca = chart.chartArea, c = chart.ctx;
+    c.save(); c.setLineDash([]); c.lineWidth = 1; c.strokeStyle = '#9AA3B8';
+    c.beginPath(); c.moveTo(x, ca.top); c.lineTo(x, ca.bottom); c.stroke(); c.restore();
+  }
+};
+var flowPlugin = {
+  id: 'jwFlow',
+  beforeDatasetsDraw: function(chart) { chart.ctx.save(); chart.ctx.lineDashOffset = -flowOffset; },
+  afterDatasetsDraw: function(chart) { chart.ctx.restore(); }
+};
+function tickFont() { return { size: jwMobile ? 10 : 12 }; }
+function build(mode) {
+  jwMode = mode;
+  if (jwChart) { jwChart.destroy(); jwChart = null; }
+  if (jwRaf) { cancelAnimationFrame(jwRaf); jwRaf = null; }
+  var isLine = mode === 'line';
+  var last = smp.length - 1;
+  var datasets = [];
+  if (isLine) {
+    datasets.push({ label:'SMP', data: smp, borderColor:'#132E80', backgroundColor:'rgba(19,46,128,0.08)', borderWidth:2.5, pointRadius:0, pointHoverRadius:5, pointHoverBackgroundColor:'#132E80', yAxisID:'y' });
+    datasets.push({ label:'REC', data: rec, borderColor:'#D85A30', borderWidth:2, borderDash:[6,4], pointRadius:0, pointHoverRadius:5, pointHoverBackgroundColor:'#D85A30', yAxisID:'y1' });
+  } else {
+    var colors = smp.map(function(v, i) { return i === last ? '#132E80' : '#C9D3EE'; });
+    datasets.push({ label:'SMP', data: smp, type:'bar', backgroundColor: colors, hoverBackgroundColor:'#34B686', borderRadius:3, yAxisID:'y' });
+  }
+  var scales = {
+    x:{ ticks:{ maxTicksLimit: jwMobile ? 4 : 8, maxRotation: jwMobile ? 0 : 50, minRotation: 0, font: tickFont(), color:'#6B7280' }, grid:{ display:false } },
+    y:{ position:'left', beginAtZero: !isLine, title:{display:!jwMobile,text:'원/kWh',color:'#6B7280'}, ticks:{ font: tickFont(), color:'#6B7280' }, grid:{color:'#F1F1F1'} }
+  };
+  if (isLine) {
+    scales.y1 = { position:'right', title:{display:!jwMobile,text:'원/REC',color:'#6B7280'}, ticks:{ font: tickFont(), color:'#6B7280', callback: function(v){ return jwMobile ? (v/1000).toFixed(1)+'k' : v.toLocaleString(); } }, grid:{display:false} };
+  }
+  jwChart = new Chart(document.getElementById('jwTrendChart'), {
+    type: isLine ? 'line' : 'bar',
+    data: { labels: labels, datasets: datasets },
+    options: {
+      responsive:true, maintainAspectRatio:false, animation:false,
+      interaction:{ mode:'index', intersect:false },
+      plugins:{
+        legend:{ display:false },
+        tooltip:{
+          filter: function(item) { return item.datasetIndex === 0; },
+          displayColors:false, backgroundColor:'#FFFFFF', borderColor:'#CFD6EA', borderWidth:1,
+          titleColor:'#132E80', bodyColor:'#374151', padding:12, cornerRadius:10,
+          titleFont:{ size: jwMobile ? 13 : 14, weight:'700' }, bodyFont:{ size: jwMobile ? 12 : 13 }, bodySpacing:4,
+          callbacks:{
+            title: function(items) { return tipTitle(items[0].dataIndex); },
+            label: function(item) { return tipLines(item.dataIndex); }
+          }
+        }
+      },
+      scales: scales
+    },
+    plugins: isLine ? [flowPlugin, guidePlugin] : []
+  });
+  document.getElementById('jwLegend').innerHTML = isLine
+    ? '<span><span class="jw-dot-blue"></span>SMP</span><span><span class="jw-dot-coral"></span>REC (우측 축)</span>'
+    : '<span><span class="jw-dot-blue"></span>SMP (막대)</span>';
+  document.getElementById('jwHint').textContent = isLine
+    ? 'REC는 화·목요일에만 거래돼서, 거래가 없는 날은 직전 거래일 가격으로 이어 그렸어요.'
+    : '막대는 SMP예요. REC 가격은 막대에 마우스를 올리거나 누르면 보여요.';
+  document.getElementById('jwTabLine').setAttribute('aria-pressed', isLine ? 'true' : 'false');
+  document.getElementById('jwTabBar').setAttribute('aria-pressed', isLine ? 'false' : 'true');
+  if (isLine) { (function loop(){ flowOffset = (flowOffset+0.4)%10; if (jwChart) jwChart.draw(); jwRaf = requestAnimationFrame(loop); })(); }
+}
+document.getElementById('jwTabLine').addEventListener('click', function(){ build('line'); });
+document.getElementById('jwTabBar').addEventListener('click', function(){ build('bar'); });
+build('line');
 </script>
 </body>
 </html>
