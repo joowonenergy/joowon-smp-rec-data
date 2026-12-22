@@ -251,8 +251,8 @@ body { margin:0; font-family:'Pretendard',sans-serif; background:#F7F8FB; word-b
 </div>
 </div>
 <div class="jw-foot">
-<a class="jw-rib" id="jwRib" href="https://joowonenergy.co.kr/32#jw-which" target="_top">2027년 태양광 전력 판매 방식이 달라져요 →</a>
-<a class="jw-more" href="https://joowonenergy.co.kr/32#jw-trend" target="_top">30일 추이 자세히 보기 ↓</a>
+<a class="jw-rib" id="jwRib" href="https://joowonenergy.co.kr/smp-rec#jw-which" target="_top">2027년 태양광 전력 판매 방식이 달라져요 →</a>
+<a class="jw-more" href="https://joowonenergy.co.kr/smp-rec#jw-trend" target="_top">30일 추이 자세히 보기 ↓</a>
 </div>
 <div class="jw-leg"><i style="width:14px;height:3px;background:rgba(19,46,128,.35);border-radius:2px"></i>SMP 30일 흐름 <i style="width:14px;height:0;border-top:3px dotted rgba(216,90,48,.6);margin-left:10px"></i>REC 30일 흐름 · 배경선은 흐름만 보여 주는 참고용이에요</div>
 </div>
